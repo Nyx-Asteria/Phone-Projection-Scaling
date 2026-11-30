@@ -1,3 +1,7 @@
+# PPS 1.0.1 — signing migration
+
+Owner lost old MOD_KEY/MOD_KEY_PUB and approved NCPU signer. Replace old fixed UUID with mandatory operator-configured expected UUID; verify signed contents against it. Branch 1.0 workflow now CI-only by default, explicit manual signed internal candidate, no release permission or auto-publish. SIGNING_HANDOFF.md covers secrets, migration and acceptance. Prior 276c096 CI passed, new CI pending. No private key accessed, no signer UUID assumed, no release. Source implementation unchanged.
+
 # PPS 1.0.1 — version correction (2026-11-30)
 
 Owner confirmed compatibility fix belongs in 1.0.1; update manifest, development README and release notes. Prior 1e53d04 CI 46505552500 passed. Existing v1.0.0 tag/assets unchanged. No new release or tag; disposable CI build only. New NCPU manifest still pending; final combined/standalone validation required. Historical scope below superseded only in version target.

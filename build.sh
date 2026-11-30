@@ -33,7 +33,8 @@ if [ "${PPS_INTERNAL_TEST:-0}" = 1 ]; then
 else
 case "$version" in
     *-rc.*) ;;
-    *) expected_uuid="d515981b-afc8-8230-ae0f-62d32de366bc"
+    *) : "${EXPECTED_AUTHOR_UUID:?Set approved NCPU signer UUID}"
+       expected_uuid="$EXPECTED_AUTHOR_UUID"
        : "${SIGNING_KEY:?Production signing key required}"
        actual_uuid=$(java -cp "${HMGAPI_CP:-$tmp/runtime}" hmgapi.engine.Signing uuid "$SIGNING_KEY.pub")
        test "$actual_uuid" = "$expected_uuid" || { echo "Wrong production author UUID" >&2; exit 1; };;

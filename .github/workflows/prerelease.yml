@@ -1,11 +1,15 @@
 name: Build and release
 on:
   push:
-    branches: [main, "1.0"]
-    tags: ['v*']
+    branches: ["1.0"]
   workflow_dispatch:
+    inputs:
+      signed_candidate:
+        description: Sign an internal candidate with the approved shared signer
+        type: boolean
+        default: false
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: pps-release
   cancel-in-progress: false
@@ -23,33 +27,14 @@ jobs:
           version=$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')
           echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'
           tag="v$version"
-          if [ "$GITHUB_REF" = refs/heads/1.0 ]; then
+          test "$GITHUB_REF" = refs/heads/1.0
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.signed_candidate }}" = true ]; then
+            echo "production=true" >> "$GITHUB_OUTPUT"
+            echo "internal=0" >> "$GITHUB_OUTPUT"
+          else
             echo "production=false" >> "$GITHUB_OUTPUT"
             echo "internal=1" >> "$GITHUB_OUTPUT"
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            echo "version=$version" >> "$GITHUB_OUTPUT"
-            exit 0
           fi
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
-            test "$GITHUB_REF_NAME" = "$tag"
-          fi
-          if [ "$(git log -1 --format=%s)" = "Pin HMG-API RC10 compatibility build (no release)" ] && [ "$GITHUB_REF_TYPE" != tag ]; then
-            echo "production=false" >> "$GITHUB_OUTPUT"
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
-            echo "version=$version" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          case "$version" in
-            *-rc.*) echo "production=false" >> "$GITHUB_OUTPUT";;
-            *) if [ "$GITHUB_REF_TYPE" != tag ]; then
-                 test "$GITHUB_REF" = refs/heads/main
-                 test "$(git log -1 --format=%s)" = "Release PPS $version" || { echo "Stable builds require a matching tag or explicit release commit"; exit 1; }
-               fi
-               echo "production=true" >> "$GITHUB_OUTPUT";;
-          esac
-          notes=".github/release-notes/$tag.md"
-          test -s "$notes" || { echo "Missing required changelog: $notes"; exit 1; }
-          grep -q '^## Changelog' "$notes" || { echo "Changelog section required"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
@@ -91,6 +76,7 @@ jobs:
         env:
           HMG_API: ${{ github.workspace }}/.hmg-api
           PPS_INTERNAL_TEST: ${{ steps.version.outputs.internal }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID }}
         run: |
           set -eu
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
@@ -111,28 +97,6 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/pps-keys"
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-projection-scaling-${{ steps.version.outputs.internal == '1' && 'DISPOSABLE-INTERNAL' || 'packages' }}-${{ github.sha }}
+          name: phone-projection-scaling-${{ steps.version.outputs.internal == '1' && 'DISPOSABLE-INTERNAL' || 'SIGNED-INTERNAL' }}-${{ github.sha }}
           path: dist/*
           if-no-files-found: error
-      - name: Publish release with full changelog
-        if: github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release '))
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -eu
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; use a new version for new packages."
-            exit 0
-          fi
-          notes="$RUNNER_TEMP/release-notes.md"
-          cp ".github/release-notes/$TAG.md" "$notes"
-          printf '\n## SHA-256 checksums\n\n```text\n' >> "$notes"
-          cat dist/SHA256SUMS >> "$notes"
-          printf '```\n' >> "$notes"
-          case "$VERSION" in
-            *-rc.*) set -- --prerelease --latest=false;;
-            *) if [ "$GITHUB_REF_TYPE" = tag ]; then set -- --latest --verify-tag; else set -- --latest; fi;;
-          esac
-          gh release create "$TAG" dist/* --target "$GITHUB_SHA" "$@" --title "Phone Projection Scaling $VERSION" --notes-file "$notes"
