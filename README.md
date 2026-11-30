@@ -9,7 +9,7 @@ Independent Apple CarPlay and Android Auto interface scaling for Hyundai and Kia
 [![HMG-API](https://img.shields.io/badge/HMG--API-1.0.2%2B-5965d8?style=flat-square)](https://github.com/Open-HMG/HMG-API)
 [![Scaling](https://img.shields.io/badge/Scaling-50%25_to_100%25-208b82?style=flat-square)](#settings)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](#credits--license)
-[![Status](https://img.shields.io/badge/Version-1.0.0-brightgreen?style=flat-square)](../../releases)
+[![Status](https://img.shields.io/badge/Version-1.0.1--dev-orange?style=flat-square)](../../releases)
 
 [Features](#features) · [Screenshots](#screenshots) · [Compatibility](#compatibility) · [Installation](#installation) · [Settings](#settings)
 
@@ -22,6 +22,8 @@ Phone Projection Scaling (PPS) gives you control over the size of your phone pro
 Built as a standalone [HMG-API](https://github.com/Open-HMG/HMG-API) mod, PPS does not require CarPlay Ultra-Lite or replace the stock projection applications.
 
 > **v1.0.0:** Initial stable release, following successful owner-reported PPS testing on the Kia K5 (DL322 USA, firmware 260507) with a development Ultra-Lite K5 build. See compatibility below for the scope of validation.
+
+**1.0.1 development:** adds compatibility with the planned Nyx CarPlay Ultra package ID. No scaling behavior changes; the published 1.0.0 remains available.
 
 ## Features
 

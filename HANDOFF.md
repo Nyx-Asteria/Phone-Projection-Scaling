@@ -1,3 +1,7 @@
+# PPS 1.0.1 — version correction (2026-11-30)
+
+Owner confirmed compatibility fix belongs in 1.0.1; update manifest, development README and release notes. Prior 1e53d04 CI 46505552500 passed. Existing v1.0.0 tag/assets unchanged. No new release or tag; disposable CI build only. New NCPU manifest still pending; final combined/standalone validation required. Historical scope below superseded only in version target.
+
 # PPS 1.0 development handoff — 2026-11-30
 
 Owner requested NCPU package-name compatibility in 1.0.0. Active development branch 1.0 based on bd57be364d95d9542b5aaf81269fa2b8dc1d35e2. Existing published v1.0.0 tag resolves to 150962a2624f9b855ab6c41d3d5a631cdb7cbd30; preserve its tag/assets. Manifest version remains 1.0.0 for internal integration, no republishing or version bump authorized. Source NCPU 1.0 at dade1cee03cd3526d934f09947e0cecbe19ee4d6 still has legacy ID; HANDOFF explicitly specifies intended nyx-carplay-ultra and requirement to recognize both IDs. Do not modify NCPU.
