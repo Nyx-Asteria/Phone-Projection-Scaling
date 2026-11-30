@@ -15,9 +15,10 @@ find src -name '*.java' > "$tmp/sources.args"
 javac --release 8 -cp "$ANDROID_JAR" -d "$tmp/stubs" @"$tmp/stubs.args"
 javac --release 8 -cp "$ANDROID_JAR:$tmp/stubs" -d "$tmp/runtime" @"$tmp/runtime.args"
 javac --release 8 -cp "$ANDROID_JAR:$tmp/runtime" -d "$tmp/classes" @"$tmp/sources.args"
-javac --release 8 -cp "$tmp/classes" -d "$tmp/tests" tests/ScaleTest.java
+javac --release 8 -cp "$tmp/classes" -d "$tmp/tests" tests/ScaleTest.java tests/InfoOwnershipTest.java
 java -cp "$tmp/classes:$tmp/tests" ScaleTest
-echo "Scale regression tests passed"
+java -cp "$tmp/classes:$tmp/tests" InfoOwnershipTest
+echo "Scale and INFO ownership regression tests passed"
 "${PYTHON:-python3}" tools/build_native.py "$tmp/native"
 cp "$tmp/native/carplay-scaling.recipe" "$tmp/mod/recipes/"
 "${PYTHON:-python3}" tests/check_recipe.py "$tmp/mod/recipes/carplay-scaling.recipe"
@@ -27,6 +28,9 @@ jar cMf "$tmp/mod/hooks.jar" -C "$tmp/dex" classes.dex
 cp mod.json settings.json "$tmp/mod/"
 version=$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')
 expected_uuid=""
+if [ "${PPS_INTERNAL_TEST:-0}" = 1 ]; then
+    test -z "${SIGNING_KEY:-}" || { echo "Internal test must use disposable signer" >&2; exit 1; }
+else
 case "$version" in
     *-rc.*) ;;
     *) expected_uuid="d515981b-afc8-8230-ae0f-62d32de366bc"
@@ -34,8 +38,11 @@ case "$version" in
        actual_uuid=$(java -cp "${HMGAPI_CP:-$tmp/runtime}" hmgapi.engine.Signing uuid "$SIGNING_KEY.pub")
        test "$actual_uuid" = "$expected_uuid" || { echo "Wrong production author UUID" >&2; exit 1; };;
 esac
+fi
 if [ -z "${SIGNING_KEY:-}" ]; then
-    case "$version" in *-rc.*) ;; *) echo "Production signing key required" >&2; exit 1;; esac
+    if [ "${PPS_INTERNAL_TEST:-0}" != 1 ]; then
+        case "$version" in *-rc.*) ;; *) echo "Production signing key required" >&2; exit 1;; esac
+    fi
     umask 077
     SIGNING_KEY="$tmp/test.key"
     java -cp "${HMGAPI_CP:-$tmp/runtime}" hmgapi.engine.Signing keygen "$SIGNING_KEY"

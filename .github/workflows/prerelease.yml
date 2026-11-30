@@ -1,7 +1,7 @@
 name: Build and release
 on:
   push:
-    branches: [main]
+    branches: [main, "1.0"]
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -23,6 +23,13 @@ jobs:
           version=$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')
           echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'
           tag="v$version"
+          if [ "$GITHUB_REF" = refs/heads/1.0 ]; then
+            echo "production=false" >> "$GITHUB_OUTPUT"
+            echo "internal=1" >> "$GITHUB_OUTPUT"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             test "$GITHUB_REF_NAME" = "$tag"
           fi
@@ -83,6 +90,7 @@ jobs:
       - name: Build, test and sign
         env:
           HMG_API: ${{ github.workspace }}/.hmg-api
+          PPS_INTERNAL_TEST: ${{ steps.version.outputs.internal }}
         run: |
           set -eu
           export ANDROID_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
@@ -103,7 +111,7 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/pps-keys"
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-projection-scaling-packages
+          name: phone-projection-scaling-${{ steps.version.outputs.internal == '1' && 'DISPOSABLE-INTERNAL' || 'packages' }}-${{ github.sha }}
           path: dist/*
           if-no-files-found: error
       - name: Publish release with full changelog

@@ -69,9 +69,16 @@ public final class ProjectionScaling extends ModEntry {
                 }
             } finally { in.close(); }
             JSONObject mods = new JSONObject(out.toString("UTF-8")).getJSONObject("mods");
-            JSONObject cpul = mods.optJSONObject("carplay-ultra-lite-k5");
-            if (cpul != null && cpul.optBoolean("enabled", false)) {
-                mod.log("CarPlay /info owned by CPUL; standalone recipe withheld; compatible CPUL consumes PPS scale");
+            if (InfoOwnership.hasOwner(new InfoOwnership.EnabledMods() {
+                @Override public boolean enabled(String id) throws Exception {
+                    if (!mods.has(id)) return false;
+                    JSONObject owner = mods.getJSONObject(id);
+                    Object value = owner.get("enabled");
+                    if (!(value instanceof Boolean)) throw new java.io.IOException("invalid enabled state");
+                    return ((Boolean)value).booleanValue();
+                }
+            })) {
+                mod.log("CarPlay /info reserved by Ultra host; standalone recipe withheld");
                 return true;
             }
             return false;
