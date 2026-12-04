@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/Nyx-Asteria/Phone-Projection-Scaling",
+  "packages": [
+    {
+      "id": "phone-projection-scaling",
+      "internalId": "phone-projection-scaling",
+      "name": "Phone Projection Scaling",
+      "author": "Nyx-Asteria",
+      "description": "Independent interface scaling for Apple CarPlay and Android Auto, with adjustable scaling from 50% to 100% in 5% increments.",
+      "icon": "artwork/icon.png",
+      "tile": "artwork/tile.png",
+      "previews": []
+    }
+  ],
+  "distribution": [
+    {
+      "assetPattern": "phone-projection-scaling-1.0.0.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.0-rc.1.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.1.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.0-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "phone-projection-scaling"
+      ],
+      "members": [
+        {
+          "package": "phone-projection-scaling",
+          "path": "HMGAPI/updates/phone-projection-scaling-1.0.0.zip"
+        }
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.1-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "phone-projection-scaling"
+      ],
+      "members": [
+        {
+          "package": "phone-projection-scaling",
+          "path": "HMGAPI/updates/phone-projection-scaling-1.0.1.zip"
+        }
+      ]
+    }
+  ]
+}

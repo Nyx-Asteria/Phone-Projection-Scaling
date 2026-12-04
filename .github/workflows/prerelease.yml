@@ -1,13 +1,6 @@
-name: Build and release
+name: Build checkpoint
 on:
-  push:
-    branches: ["1.0"]
   workflow_dispatch:
-    inputs:
-      signed_candidate:
-        description: Sign an internal candidate with the approved shared signer
-        type: boolean
-        default: false
 permissions:
   contents: read
 concurrency:
@@ -27,14 +20,8 @@ jobs:
           version=$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')
           echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'
           tag="v$version"
-          test "$GITHUB_REF" = refs/heads/1.0
-          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.signed_candidate }}" = true ]; then
-            echo "production=true" >> "$GITHUB_OUTPUT"
-            echo "internal=0" >> "$GITHUB_OUTPUT"
-          else
-            echo "production=false" >> "$GITHUB_OUTPUT"
-            echo "internal=1" >> "$GITHUB_OUTPUT"
-          fi
+          echo "production=false" >> "$GITHUB_OUTPUT"
+          echo "internal=1" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78

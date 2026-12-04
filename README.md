@@ -1,6 +1,6 @@
 <div align="center">
 
-# Phone Projection Scaling
+<img src="artwork/tile.png" alt="Phone Projection Scaling" width="600">
 
 **More screen. Less clutter. Your choice.**
 
@@ -9,7 +9,7 @@ Independent Apple CarPlay and Android Auto interface scaling for Hyundai and Kia
 [![HMG-API](https://img.shields.io/badge/HMG--API-1.0.2%2B-5965d8?style=flat-square)](https://github.com/Open-HMG/HMG-API)
 [![Scaling](https://img.shields.io/badge/Scaling-50%25_to_100%25-208b82?style=flat-square)](#settings)
 [![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat-square)](#credits--license)
-[![Status](https://img.shields.io/badge/Version-1.0.1--dev-orange?style=flat-square)](../../releases)
+[![Status](https://img.shields.io/badge/Version-1.0.1-blue?style=flat-square)](../../releases)
 
 [Features](#features) · [Screenshots](#screenshots) · [Compatibility](#compatibility) · [Installation](#installation) · [Settings](#settings)
 
@@ -23,7 +23,7 @@ Built as a standalone [HMG-API](https://github.com/Open-HMG/HMG-API) mod, PPS do
 
 > **v1.0.0:** Initial stable release, following successful owner-reported PPS testing on the Kia K5 (DL322 USA, firmware 260507) with a development Ultra-Lite K5 build. See compatibility below for the scope of validation.
 
-**1.0.1 development:** adds compatibility with the planned Nyx CarPlay Ultra package ID. No scaling behavior changes; the published 1.0.0 remains available.
+**1.0.1:** adds compatibility with the Nyx CarPlay Ultra package ID. No scaling behavior changes; 1.0.0 remains available. This version uses the newer shared Nyx signing identity; migration from 1.0.0 may require supported removal and reinstall.
 
 ## Features
 
@@ -73,6 +73,10 @@ PPS and [CarPlay Ultra-Lite K5](https://github.com/Nyx-Asteria/carplay-ultra-lit
 Compatible Ultra-Lite builds consume PPS settings through the shared native hook. Older builds do not consume PPS settings. On the 1.0 development branch, PPS recognizes both the legacy Ultra-Lite K5 mod ID and the planned Nyx CarPlay Ultra ID (`nyx-carplay-ultra`). PPS conservatively defers whenever either host is enabled, even if all its features are off or its native preflight fails. Disable both Ultra hosts and restart to use standalone scaling in that case.
 
 Android Auto is independent. PPS does not override an absolute DPI already managed by HMG-API. Avoid other direct density hooks. PPS operation alongside a development Ultra-Lite K5 build has been confirmed; this does not certify unrelated Ultra-Lite features.
+
+## SPARK support
+
+Add [this repository](https://github.com/Nyx-Asteria/Phone-Projection-Scaling) in [SPARK](https://github.com/Nyx-Asteria/HMG-API-Utilities)'s Repositories page, or download the root [Spark-Manifest.json](Spark-Manifest.json) and import it using Import file. The manifest supplies package information, artwork and release mappings. Manual installation remains supported.
 
 ## Installation
 

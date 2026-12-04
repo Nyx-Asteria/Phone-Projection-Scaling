@@ -10,3 +10,6 @@ HMG-API rejects replacement signed by a different author. Export logs and record
 
 ## Changelog and acceptance
 See .github/release-notes/v1.0.1.md. Nine ownership cases and native recipe checks; 50/75/100% standalone, with NWP, with NCPU, disable/restart, reconnect, touch alignment, Android Auto (unverified), fallback. Verify NCPU final identity before combined test. No vehicle result, no production signed artifact, no publication yet.
+
+## Publication checkpoint
+1.0.1 is promoted from original signed artifact 15437760004, successful run 46542399322, exact source b8bffcadd8286dd782f79d88b0dec749c9faf7bc. NCPU companion lock and published asset independently match SHA256 0c8c40032085ad2b33f9657bfad63a51bcf5dc0ee57c7df5f1486589b4076787. Select main in Release workflow; no signing secrets or SHA inputs needed for this one-time promotion. Workflow refuses runtime differences and checks original artifact hash, package hashes, identity and wrapper. Manual Build checkpoint remains disposable; future versions need a normal permanent-signing release workflow rather than this version-specific promotion. Physical acceptance pending.
