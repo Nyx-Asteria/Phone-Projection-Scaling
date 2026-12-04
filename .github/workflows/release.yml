@@ -3,12 +3,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  actions: read
 concurrency:
   group: pps-release
   cancel-in-progress: false
 jobs:
-  promote:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     env:
@@ -17,51 +16,122 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check approved version and source
+      - name: Validate version and release intent
+        id: version
         run: |
           set -eu
-          test "$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')" = 1.0.1
-          test -f artwork/icon.png
-          test -f artwork/tile.png
-          test -f Spark-Manifest.json
-          git fetch --depth=1 origin b8bffcadd8286dd782f79d88b0dec749c9faf7bc
-          git diff --exit-code FETCH_HEAD HEAD -- src tests tools build.sh mod.json settings.json recipes
-          if gh release view v1.0.1 >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
-          test -z "$(git ls-remote --tags origin refs/tags/v1.0.1)"
-      - name: Download original signed artifact
+          version=$(python3 -c 'import json; print(json.load(open("mod.json"))["version"])')
+          echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$'
+          tag="v$version"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -f ".github/release-notes/v$version.md"
+          test -f artwork/icon.png && test -f artwork/tile.png
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists"; exit 1; fi
+          test -z "$(git ls-remote --tags origin "refs/tags/$tag")"
+          echo "production=true" >> "$GITHUB_OUTPUT"
+          echo "internal=0" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Open-HMG/HMG-API
+          ref: daa083717f07565ba16dc8a4d26291b7d68d3bf4
+          path: .hmg-api
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld python3-pyelftools zip unzip
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-19" "build-tools;35.0.0"
+          /usr/bin/python3 -c 'import elftools'
+      - name: Build HMG-API mod SDK
+        run: |
+          cd .hmg-api
+          ./build.sh sdk
+      - name: Prepare permanent signing key
+        if: steps.version.outputs.production == 'true'
+        env:
+          MOD_KEY: ${{ secrets.MOD_KEY }}
+          MOD_KEY_PUB: ${{ secrets.MOD_KEY_PUB }}
         run: |
           set -eu
-          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15437760004/zip > "$RUNNER_TEMP/pps-signed.zip"
-          echo "00125458682f0775d2c4dba577d6c08f506d311a35561f1ae00f072d72cfbb1d  $RUNNER_TEMP/pps-signed.zip" | sha256sum -c -
-          mkdir dist
-          unzip -q "$RUNNER_TEMP/pps-signed.zip" -d dist
-          cd dist
-          sha256sum -c SHA256SUMS
-          echo "0c8c40032085ad2b33f9657bfad63a51bcf5dc0ee57c7df5f1486589b4076787  phone-projection-scaling-1.0.1.zip" | sha256sum -c -
-      - name: Verify package identity and USB wrapper
+          umask 077
+          test -n "$MOD_KEY" && test -n "$MOD_KEY_PUB"
+          mkdir -p "$RUNNER_TEMP/pps-keys"
+          printf '%s' "$MOD_KEY" | base64 -d > "$RUNNER_TEMP/pps-keys/author.key"
+          printf '%s' "$MOD_KEY_PUB" | base64 -d > "$RUNNER_TEMP/pps-keys/author.key.pub"
+          test -s "$RUNNER_TEMP/pps-keys/author.key"
+          test -s "$RUNNER_TEMP/pps-keys/author.key.pub"
+          echo "SIGNING_KEY=$RUNNER_TEMP/pps-keys/author.key" >> "$GITHUB_ENV"
+      - name: Build, test and sign
+        env:
+          HMG_API: ${{ github.workspace }}/.hmg-api
+          PPS_INTERNAL_TEST: ${{ steps.version.outputs.internal }}
+          EXPECTED_AUTHOR_UUID: ${{ vars.NCPU_SIGNER_UUID }}
         run: |
+          set -eu
+          export ANDROID_JAR="$ANDROID_HOME/platforms/android-19/android.jar"
+          export D8="$ANDROID_HOME/build-tools/35.0.0/d8"
+          SDK_ZIP=$(find .hmg-api/out/dist -maxdepth 1 -name 'hmgapi-mod-sdk-*.zip' -print -quit)
+          test -n "$SDK_ZIP"
+          mkdir -p "$RUNNER_TEMP/hmgapi-sdk"
+          unzip -q "$SDK_ZIP" -d "$RUNNER_TEMP/hmgapi-sdk"
+          export HMGAPI_SDK="$RUNNER_TEMP/hmgapi-sdk"
+          export HMGAPI_CP="$HMGAPI_SDK/lib/hmgapi-engine.jar"
+          export PYTHON=/usr/bin/python3
+          test -f "$HMGAPI_CP"
+          test -f "$HMGAPI_SDK/bin/mknemesismod.sh"
+          sh build.sh
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Remove private signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pps-keys"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-projection-scaling-${{ steps.version.outputs.internal == '1' && 'DISPOSABLE-INTERNAL' || 'SIGNED-INTERNAL' }}-${{ github.sha }}
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Verify release archive identity and exact wrapper contents
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -eu
           python3 - <<'PY'
-          import json, zipfile
+          import io,json,os,zipfile
           from pathlib import Path
+          v=os.environ["VERSION"]
+          id="phone-projection-scaling"
+          n=f"{id}-{v}"
           d=Path("dist")
-          n="phone-projection-scaling-1.0.1.zip"
-          with zipfile.ZipFile(d/n) as z:
-              assert z.testzip() is None
-              m=json.loads(z.read("mod.json"))
-              assert (m["id"],m["version"])==("phone-projection-scaling","1.0.1")
-          with zipfile.ZipFile(d/"phone-projection-scaling-1.0.1-hmgapi-usb.zip") as z:
-              assert z.testzip() is None
-              assert z.read("HMGAPI/updates/"+n)==(d/n).read_bytes()
-          expected={n,"phone-projection-scaling-1.0.1-hmgapi-usb.zip","phone-projection-scaling-1.0.1-nemesis.zip","phone-projection-scaling-1.0.1-nemesis-package.zip","SHA256SUMS"}
+          expected={n+".zip",n+"-hmgapi-usb.zip",n+"-nemesis.zip",n+"-nemesis-package.zip","SHA256SUMS"}
           assert {p.name for p in d.iterdir()}==expected
           for p in d.glob("*.zip"):
               with zipfile.ZipFile(p) as z: assert z.testzip() is None
+          b=(d/(n+".zip")).read_bytes()
+          with zipfile.ZipFile(io.BytesIO(b)) as z:
+              m=json.loads(z.read("mod.json"))
+              assert m==json.loads(Path("mod.json").read_text())
+              assert (m["id"],m["version"])==(id,v)
+          member="HMGAPI/updates/"+n+".zip"
+          with zipfile.ZipFile(d/(n+"-hmgapi-usb.zip")) as z: assert z.read(member)==b
+          np=(d/(n+"-nemesis-package.zip")).read_bytes()
+          with zipfile.ZipFile(io.BytesIO(np)) as z: assert z.read("mod/package.zip")==b
+          with zipfile.ZipFile(d/(n+"-nemesis.zip")) as z: assert z.read("packages/hmgapi."+id+".zip")==np
+          m=json.loads(Path("Spark-Manifest.json").read_text())
+          assert {"assetPattern":n+".zip","format":"standalone","packages":[id]} in m["distribution"]
+          assert {"assetPattern":n+"-hmgapi-usb.zip","format":"wrapper","packages":[id],"members":[{"package":id,"path":member}]} in m["distribution"]
           PY
-      - name: Publish original verified packages
+      - name: Publish verified stable release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SIGNER_UUID: ${{ vars.NCPU_SIGNER_UUID }}
         run: |
           set -eu
-          cp .github/release-notes/v1.0.1.md "$RUNNER_TEMP/notes.md"
-          printf '\n## SHA-256 checksums\n\n```text\n' >> "$RUNNER_TEMP/notes.md"
-          cat dist/SHA256SUMS >> "$RUNNER_TEMP/notes.md"
-          printf '```\n' >> "$RUNNER_TEMP/notes.md"
-          gh release create v1.0.1 dist/*.zip dist/SHA256SUMS --target "$GITHUB_SHA" --title "Phone Projection Scaling 1.0.1" --notes-file "$RUNNER_TEMP/notes.md" --latest
+          (cd dist && sha256sum -c SHA256SUMS)
+          printf 'source_commit=%s\nsdk_commit=daa083717f07565ba16dc8a4d26291b7d68d3bf4\nsigner_uuid=%s\nworkflow_run=%s\n' "$GITHUB_SHA" "$SIGNER_UUID" "$GITHUB_RUN_ID" > dist/BUILD-PROVENANCE.txt
+          gh release create "v$VERSION" dist/* --target "$GITHUB_SHA" --title "Phone Projection Scaling $VERSION" --notes-file ".github/release-notes/v$VERSION.md" --latest

@@ -1,33 +1,34 @@
 #!/usr/bin/env python3
-"""Original programmatic SPARK artwork, rendered with antialiasing."""
+"""Owner-approved dusty rose adjustable canvas, drawn from vector geometry."""
 from pathlib import Path
+from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
+import cairosvg
 root=Path(__file__).resolve().parent
 S=4
+glyph="""<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">
+<rect width="150" height="150" rx="38" fill="#764653"/>
+<rect x="20" y="20" width="110" height="110" rx="25" fill="none" stroke="#D3A3B5" stroke-width="6" stroke-dasharray="12 9"/>
+<rect x="44" y="44" width="62" height="62" rx="16" fill="#F6E1E6"/>
+<path d="M61 89L89 61M73 61H89V77M61 73V89H77" fill="none" stroke="#764653" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>"""
+def icon(size):
+    return Image.open(BytesIO(cairosvg.svg2png(bytestring=glyph.encode(),output_width=size*S,output_height=size*S))).convert("RGBA")
 im=Image.new("RGBA",(256*S,256*S))
-d=ImageDraw.Draw(im)
-def box(b,r,color,w):
-    d.rounded_rectangle(tuple(int(v*S*2.56) for v in b),radius=int(r*S*2.56),outline=color,width=round(w*S*2.56))
-def line(points,color,w):
-    p=[(round(x*S*2.56),round(y*S*2.56)) for x,y in points]
-    width=round(w*S*2.56)
-    d.line(p,fill=color,width=width,joint="curve")
-    for x,y in p:
-        r=width/2
-        d.ellipse((x-r,y-r,x+r,y+r),fill=color)
-box((8,16,92,74),8,"#859de3",4)
-box((27,30,73,60),3,"#859de3",3)
-line([(30,33),(17,24),(17,34)],"#dc9bdc",4)
-line([(17,24),(27,24)],"#dc9bdc",4)
-line([(70,57),(83,66),(73,66)],"#dc9bdc",4)
-line([(83,66),(83,56)],"#dc9bdc",4)
-icon=im.resize((256,256),Image.Resampling.LANCZOS)
-icon.save(root/"icon.png")
-tile=Image.new("RGBA",(600,200),"#191b21")
-tile.alpha_composite(icon.resize((176,176),Image.Resampling.LANCZOS),(12,12))
-draw=ImageDraw.Draw(tile)
-fontpath="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-font=ImageFont.truetype(fontpath,43)
-draw.text((196,76),"Phone Projection",font=font,anchor="lm",fill="#f2f2f2")
-draw.text((196,126),"Scaling",font=font,anchor="lm",fill="#f2f2f2")
-tile.convert("RGB").save(root/"tile.png")
+im.alpha_composite(icon(224),(16*S,16*S))
+im.resize((256,256),Image.Resampling.LANCZOS).save(root/"icon.png")
+tile=Image.new("RGBA",(600*S,200*S),"#D3B9BC")
+ImageDraw.Draw(tile).polygon([(410*S,200*S),(600*S,10*S),(600*S,200*S)],fill="#BFA3A8")
+tile.alpha_composite(icon(150),(28*S,25*S))
+layer=Image.new("RGBA",tile.size)
+d=ImageDraw.Draw(layer)
+for label,y,size,color,face in [
+    ("Phone Projection",76,40,"#593841","DejaVuSans.ttf"),
+    ("Scaling",129,60,"#764653","DejaVuSans-Bold.ttf")
+]:
+    f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/"+face,size*S)
+    d.text((208*S,y*S),label,font=f,anchor="lm",fill=color)
+b=layer.getbbox()
+assert b[2]<=600*S
+tile.alpha_composite(layer.crop(b),(b[0],(tile.height-(b[3]-b[1]))//2))
+tile.resize((600,200),Image.Resampling.LANCZOS).convert("RGB").save(root/"tile.png")

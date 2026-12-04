@@ -70,7 +70,7 @@ PPS and [CarPlay Ultra-Lite K5](https://github.com/Nyx-Asteria/carplay-ultra-lit
 | Compatible Ultra-Lite K5 only | Stock 100% |
 | Neither | Stock behavior |
 
-Compatible Ultra-Lite builds consume PPS settings through the shared native hook. Older builds do not consume PPS settings. On the 1.0 development branch, PPS recognizes both the legacy Ultra-Lite K5 mod ID and the planned Nyx CarPlay Ultra ID (`nyx-carplay-ultra`). PPS conservatively defers whenever either host is enabled, even if all its features are off or its native preflight fails. Disable both Ultra hosts and restart to use standalone scaling in that case.
+Compatible Ultra-Lite builds consume PPS settings through the shared native hook. Older builds do not consume PPS settings. Starting with 1.0.1, PPS recognizes both the legacy Ultra-Lite K5 mod ID and the Nyx CarPlay Ultra ID (`nyx-carplay-ultra`). PPS conservatively defers whenever either host is enabled, even if all its features are off or its native preflight fails. Disable both Ultra hosts and restart to use standalone scaling in that case.
 
 Android Auto is independent. PPS does not override an absolute DPI already managed by HMG-API. Avoid other direct density hooks. PPS operation alongside a development Ultra-Lite K5 build has been confirmed; this does not certify unrelated Ultra-Lite features.
 

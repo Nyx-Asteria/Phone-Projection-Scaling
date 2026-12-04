@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -q && sudo apt-get install -y python3-pil fonts-dejavu-core
+      - run: sudo apt-get update -q && sudo apt-get install -y python3-pil python3-cairosvg fonts-dejavu-core
       - run: /usr/bin/python3 artwork/render.py
       - run: |
           git config user.name "github-actions[bot]"
