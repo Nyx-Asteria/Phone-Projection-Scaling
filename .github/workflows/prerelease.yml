@@ -1,5 +1,9 @@
 name: Build checkpoint
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - '.github/workflows/prerelease.yml'
   workflow_dispatch:
 permissions:
   contents: read
