@@ -60,6 +60,26 @@
           "path": "HMGAPI/updates/phone-projection-scaling-1.0.1.zip"
         }
       ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.2.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-1.0.2-hmgapi-usb.zip",
+      "format": "wrapper",
+      "packages": [
+        "phone-projection-scaling"
+      ],
+      "members": [
+        {
+          "package": "phone-projection-scaling",
+          "path": "HMGAPI/updates/phone-projection-scaling-1.0.2.zip"
+        }
+      ]
     }
   ]
 }
