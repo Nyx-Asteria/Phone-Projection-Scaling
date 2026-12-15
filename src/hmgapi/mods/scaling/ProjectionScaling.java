@@ -13,26 +13,20 @@ import org.json.JSONObject;
 public final class ProjectionScaling extends ModEntry {
     private static final String DIPO = "com.daudio.app.dipo";
     private static final String GPM = "com.google.android.projection.sink";
-    private static final String CORE = "/system/lib/libCarPlayCore.so";
-    private static final String MD5 = "d3a47296437df56fb1ffc7ac3dfca4cb";
-    private boolean supportedCore;
     private File scaleFile;
 
-    @Override public void zygoteInit(ModContext mod) {
-        supportedCore = MD5.equals(ModContext.md5(CORE));
-    }
 
     @Override public void appLoaded(final ModContext mod, LoadedApp app) {
         if (DIPO.equals(app.packageName)) {
             if (app.context == null || !DIPO.equals(app.processName)) return;
             scaleFile = new File(app.context.getFilesDir(), "pps-scale");
-            if (!supportedCore || !mod.enabled()) { clear(mod); return; }
+            if (!mod.enabled()) { clear(mod); return; }
             int percent = Scale.percent(mod.settingString("carplay_scale", "100"));
             if (percent == 100) { clear(mod); return; }
             // CPUL and PPS patch the same /info branch. Never request both.
             if (cpulOwnsInfo(mod)) { clear(mod); return; }
             if (write(mod, percent)) {
-                mod.log("Requesting verified CarPlay scaling recipe (" + percent + "%)");
+                mod.log("[Status] Requesting CarPlay scaling recipe (patch-site verification required) (" + percent + "%)");
                 mod.nativePatch(app, "libCarPlayCore.so");
             }
             return;
