@@ -13,7 +13,54 @@
       "previews": [],
       "excludedReleases": [
         "v1.0.0-rc.1"
-      ]
+      ],
+      "longDescription": "Adjust CarPlay physical display dimensions and Android Auto receiver DPI independently from 50% to 100% in 5% steps. Works independently or with compatible Ultra hosts that consume PPS settings. Owner-reported CarPlay testing covers K5 DL322 USA 260507 with a development Ultra-Lite host; standalone and Android Auto coverage is not established.",
+      "categories": [
+        "nyx-asteria",
+        "hmg-api",
+        "phone-projection",
+        "customization"
+      ],
+      "tags": [
+        "CarPlay",
+        "Android Auto",
+        "Scaling",
+        "Display"
+      ],
+      "lifecycle": {
+        "status": "active"
+      },
+      "compatibleFrameworks": [
+        {
+          "id": "hmgapi",
+          "version": ">=1.0.2"
+        }
+      ],
+      "requiredEquipment": [
+        "Working CarPlay or Android Auto connection",
+        "Matching firmware and projection hook map"
+      ],
+      "documentation": [
+        {
+          "label": "Official documentation",
+          "url": "https://github.com/Nyx-Asteria/Phone-Projection-Scaling#readme"
+        },
+        {
+          "label": "Release downloads",
+          "url": "https://github.com/Nyx-Asteria/Phone-Projection-Scaling/releases"
+        }
+      ],
+      "support": [
+        {
+          "label": "Report an issue",
+          "url": "https://github.com/Nyx-Asteria/Phone-Projection-Scaling/issues"
+        }
+      ],
+      "installationWarnings": [
+        "Change scaling while parked; retain readable controls.",
+        "Avoid competing DPI hooks. Migration from earlier signing identities may require removal and reinstall."
+      ],
+      "license": "GPL-3.0-or-later"
     }
   ],
   "distribution": [
@@ -88,5 +135,6 @@
       ]
     }
   ],
-  "manifestVersion": 2
+  "manifestVersion": 2,
+  "maintainer": "Nyx-Asteria"
 }
