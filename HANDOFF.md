@@ -1,3 +1,7 @@
+## 2026-12-15 — 1.0.2 recovery scope
+
+Target DL322 USA 260903, HMG-API >=1.1.0; remove hardcoded whole-core fingerprint gate while retaining native recipe verification. Review INFO ownership and standalone fallback; preserve scale controls and Android Auto. Improve Core status/warning/error logging and preserve any existing detailed output and folder separation, with matching SPARK manifest. Defer remaining physical acceptance to 1.0.3 and CPI to coordinated future work. No publication.
+
 # PPS 1.0.1 — signing migration
 
 Owner lost old MOD_KEY/MOD_KEY_PUB and approved NCPU signer. Replace old fixed UUID with mandatory operator-configured expected UUID; verify signed contents against it. Branch 1.0 workflow now CI-only by default, explicit manual signed internal candidate, no release permission or auto-publish. SIGNING_HANDOFF.md covers secrets, migration and acceptance. Prior 276c096 CI passed, new CI pending. No private key accessed, no signer UUID assumed, no release. Source implementation unchanged.
