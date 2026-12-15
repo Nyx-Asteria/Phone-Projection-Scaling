@@ -20,9 +20,9 @@ public final class ProjectionScaling extends ModEntry {
         if (DIPO.equals(app.packageName)) {
             if (app.context == null || !DIPO.equals(app.processName)) return;
             scaleFile = new File(app.context.getFilesDir(), "pps-scale");
-            if (!mod.enabled()) { clear(mod); return; }
+            if (!mod.enabled()) { clear(mod); mod.log("[Status] CarPlay scaling disabled"); return; }
             int percent = Scale.percent(mod.settingString("carplay_scale", "100"));
-            if (percent == 100) { clear(mod); return; }
+            if (percent == 100) { clear(mod); mod.log("[Status] CarPlay scaling stock (100%)"); return; }
             // CPUL and PPS patch the same /info branch. Never request both.
             if (cpulOwnsInfo(mod)) { clear(mod); return; }
             if (write(mod, percent)) {
@@ -45,7 +45,7 @@ public final class ProjectionScaling extends ModEntry {
                 p.args[3] = Scale.density(real, percent);
             }
         });
-        mod.log("Android Auto scaling " + percent + "%; hook=" + (hook != null));
+        mod.log((hook != null ? "[Status]" : "[Warning]") + " Android Auto scaling " + percent + "%; hook=" + (hook != null));
     }
 
     /** Conservative boot-time arbitration using HMG-API's public enabled-mod snapshot.
@@ -72,12 +72,12 @@ public final class ProjectionScaling extends ModEntry {
                     return ((Boolean)value).booleanValue();
                 }
             })) {
-                mod.log("CarPlay /info reserved by Ultra host; standalone recipe withheld");
+                mod.log("[Status] CarPlay scaling delegated to enabled Ultra host; standalone recipe withheld");
                 return true;
             }
             return false;
         } catch (Exception e) {
-            mod.error("Cannot establish CarPlay native ownership; standalone recipe withheld", e);
+            mod.error("[Error] Cannot establish CarPlay native ownership; standalone recipe withheld", e);
             return true;
         }
     }
@@ -96,12 +96,12 @@ public final class ProjectionScaling extends ModEntry {
             } finally { in.close(); }
             JSONObject projection = new JSONObject(out.toString("UTF-8")).optJSONObject("projection");
             if (projection != null && projection.optInt("aa_density", 0) > 0) {
-                mod.log("Android Auto scaling withheld: HMG-API already manages density");
+                mod.log("[Status] Android Auto scaling withheld: HMG-API already manages density");
                 return true;
             }
             return false;
         } catch (Exception e) {
-            mod.error("Cannot verify density ownership; leaving Android Auto stock", e);
+            mod.error("[Error] Cannot verify density ownership; leaving Android Auto stock", e);
             return true;
         }
     }
@@ -115,7 +115,7 @@ public final class ProjectionScaling extends ModEntry {
             return true;
         } catch (Exception e) {
             tmp.delete(); clear(mod);
-            mod.error("CarPlay scale write failed", e);
+            mod.error("[Error] CarPlay scale write failed", e);
             return false;
         }
     }
@@ -126,7 +126,7 @@ public final class ProjectionScaling extends ModEntry {
             try {
                 FileOutputStream out = new FileOutputStream(scaleFile);
                 try { out.write(new byte[]{49,48,48,10}); } finally { out.close(); }
-            } catch (Exception e) { mod.error("CarPlay scale reset failed; restart required", e); }
+            } catch (Exception e) { mod.error("[Error] CarPlay scale reset failed; restart required", e); }
         }
     }
 
