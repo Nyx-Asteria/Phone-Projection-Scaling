@@ -18,70 +18,73 @@
   ],
   "distribution": [
     {
-      "assetPattern": "phone-projection-scaling-1.0.0.zip",
+      "assetPattern": "phone-projection-scaling-*0.zip",
       "format": "standalone",
       "packages": [
         "phone-projection-scaling"
       ]
     },
     {
-      "assetPattern": "phone-projection-scaling-1.0.0-rc.1.zip",
+      "assetPattern": "phone-projection-scaling-*1.zip",
       "format": "standalone",
       "packages": [
         "phone-projection-scaling"
       ]
     },
     {
-      "assetPattern": "phone-projection-scaling-1.0.1.zip",
+      "assetPattern": "phone-projection-scaling-*2.zip",
       "format": "standalone",
       "packages": [
         "phone-projection-scaling"
       ]
     },
     {
-      "assetPattern": "phone-projection-scaling-1.0.0-hmgapi-usb.zip",
-      "format": "wrapper",
-      "packages": [
-        "phone-projection-scaling"
-      ],
-      "members": [
-        {
-          "package": "phone-projection-scaling",
-          "path": "HMGAPI/updates/phone-projection-scaling-1.0.0.zip"
-        }
-      ]
-    },
-    {
-      "assetPattern": "phone-projection-scaling-1.0.1-hmgapi-usb.zip",
-      "format": "wrapper",
-      "packages": [
-        "phone-projection-scaling"
-      ],
-      "members": [
-        {
-          "package": "phone-projection-scaling",
-          "path": "HMGAPI/updates/phone-projection-scaling-1.0.1.zip"
-        }
-      ]
-    },
-    {
-      "assetPattern": "phone-projection-scaling-1.0.2.zip",
+      "assetPattern": "phone-projection-scaling-*3.zip",
       "format": "standalone",
       "packages": [
         "phone-projection-scaling"
       ]
     },
     {
-      "assetPattern": "phone-projection-scaling-1.0.2-hmgapi-usb.zip",
-      "format": "wrapper",
+      "assetPattern": "phone-projection-scaling-*4.zip",
+      "format": "standalone",
       "packages": [
         "phone-projection-scaling"
-      ],
-      "members": [
-        {
-          "package": "phone-projection-scaling",
-          "path": "HMGAPI/updates/phone-projection-scaling-1.0.2.zip"
-        }
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-*5.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-*6.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-*7.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-*8.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
+      ]
+    },
+    {
+      "assetPattern": "phone-projection-scaling-*9.zip",
+      "format": "standalone",
+      "packages": [
+        "phone-projection-scaling"
       ]
     }
   ],
