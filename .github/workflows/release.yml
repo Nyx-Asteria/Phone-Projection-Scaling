@@ -1,5 +1,8 @@
 name: Release
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -102,7 +105,7 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import io,json,os,zipfile
+          import fnmatch,io,json,os,zipfile
           from pathlib import Path
           v=os.environ["VERSION"]
           id="phone-projection-scaling"
@@ -123,8 +126,9 @@ jobs:
           with zipfile.ZipFile(io.BytesIO(np)) as z: assert z.read("mod/package.zip")==b
           with zipfile.ZipFile(d/(n+"-nemesis.zip")) as z: assert z.read("packages/hmgapi."+id+".zip")==np
           m=json.loads(Path("Spark-Manifest.json").read_text())
-          assert {"assetPattern":n+".zip","format":"standalone","packages":[id]} in m["distribution"]
-          assert {"assetPattern":n+"-hmgapi-usb.zip","format":"wrapper","packages":[id],"members":[{"package":id,"path":member}]} in m["distribution"]
+          rules=[r for r in m["distribution"] if fnmatch.fnmatchcase(n+".zip",r["assetPattern"])]
+          assert len(rules)==1 and rules[0]["format"]=="standalone" and rules[0]["packages"]==[id]
+          assert not any(fnmatch.fnmatchcase(n+"-hmgapi-usb.zip",r["assetPattern"]) for r in m["distribution"])
           PY
       - name: Publish verified stable release
         env:
